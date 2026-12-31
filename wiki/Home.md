@@ -94,3 +94,4 @@ Defined in `platformio.ini` under `[common]`:
 3. Send `CMD_GET_PROFILES_LIST` / `CMD_GET_IMAGES_LIST` to reconcile hashes.
 4. Create profiles with `CMD_PROFILE_CREATE`, then upload page configs and icons with the file-transfer flow.
 5. Switch profile / page with `CMD_SET_ACTIVE_PROFILE` (`<name>`) and `CMD_SET_ACTIVE_PAGE` (`<id>`), and listen for `EVT_ACTION_TRIGGERED` when the user presses buttons.
+6. Read which profile and page the deck is showing with `CMD_GET_ACTIVE_STATE` (`RESP_ACTIVE_STATE`, `{ "profile": ..., "page": ... | null }`) after connecting or refreshing, and listen for `EVT_ACTIVE_STATE` to follow changes live. Active state is runtime-only and not persisted across reboot.

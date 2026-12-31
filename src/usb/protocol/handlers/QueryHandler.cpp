@@ -2,6 +2,7 @@
 // Copyright (c) 2024 LucydDev
 
 #include "QueryHandler.hpp"
+#include "core/ActiveState.hpp"
 #include <ArduinoJson.h>
 
 namespace usb
@@ -10,9 +11,15 @@ namespace usb
     {
         namespace handlers
         {
-            QueryHandler::QueryHandler(usb::UsbManager &usbManager, hardware::Storage &storage)
-                : usbManager(usbManager), storage(storage)
+            QueryHandler::QueryHandler(usb::UsbManager &usbManager, hardware::Storage &storage, config::ConfigManager &configManager)
+                : usbManager(usbManager), storage(storage), configManager(configManager)
             {
+            }
+
+            void QueryHandler::sendActiveState()
+            {
+                String payload = core::activeStateJson(core::getActiveState(configManager));
+                usbManager.sendPacket(usb::RESP_ACTIVE_STATE, payload);
             }
 
             void QueryHandler::sendImageList()

@@ -165,6 +165,7 @@ namespace config
         if (profiles.empty())
         {
             currentProfile = "";
+            currentPageId.reset();
             currentConfig.clear();
             Serial0.println("No profiles available, using blank config");
             return false;
@@ -180,6 +181,8 @@ namespace config
 
         if (!loadProfile(currentProfile))
         {
+            currentConfig.clear();
+            currentPageId.reset();
             Serial0.println("no config found, using blank config");
             return false;
         }
@@ -240,6 +243,7 @@ namespace config
         {
             currentProfile = "";
             currentPageId.reset();
+            currentConfig.clear();
         }
     }
 
@@ -251,6 +255,11 @@ namespace config
     const String &ConfigManager::getCurrentProfile() const
     {
         return currentProfile;
+    }
+
+    std::optional<uint8_t> ConfigManager::getCurrentPageId() const
+    {
+        return currentPageId;
     }
 
     bool ConfigManager::isDisplayedPage(const String &profileName, uint8_t pageId) const

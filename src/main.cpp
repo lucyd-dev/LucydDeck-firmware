@@ -17,7 +17,7 @@ hardware::Storage storage;
 display::DisplayManager displayManager(storage);
 usb::UsbManager usbManager;
 config::ConfigManager configManager(storage);
-core::DeckController deckController(configManager, displayManager);
+core::DeckController deckController(configManager, displayManager, usbManager);
 usb::protocol::Dispatcher dispatcher(usbManager, storage, configManager, deckController);
 
 void onButtonPress(uint8_t id, lv_event_code_t code);

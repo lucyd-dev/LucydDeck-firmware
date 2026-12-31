@@ -75,7 +75,7 @@ Host → Device                       Device → Host
 
 ### Host-side reassembly rule (no firmware code)
 
-Response streams are turn-based — the host has at most **one outstanding request**. Device frames of other opcodes received mid-stream (e.g. an `EVT_ACTION_TRIGGERED` `0xA0` event) are independent events; the stream reassembler ignores them and keys on the **expected response opcode**. The device TX path is mutex-serialized, so a stream is never interleaved with another device→host stream.
+Response streams are turn-based — the host has at most **one outstanding request**. Device frames of other opcodes received mid-stream (e.g. an `EVT_ACTION_TRIGGERED` `0xA0` or `EVT_ACTIVE_STATE` `0xA1` event) are independent events; the stream reassembler ignores them and keys on the **expected response opcode**. An event stream has its own M-bit reassembly and never touches the pending command's stream accumulator. The device TX path is mutex-serialized, so a stream is never interleaved with another device→host stream.
 
 ## 4. Opcode Table
 
@@ -91,6 +91,7 @@ All opcodes come from `enum Command` in [`OpCodes.hpp`](../src/usb/OpCodes.hpp).
 | `0x03` | `CMD_GET_PROFILES_LIST` | — | `RESP_PROFILES_LIST` |
 | `0x04` | `CMD_RESET_SEQUENCE` | — | `RESP_ACK` |
 | `0x05` | `CMD_ENTER_BOOTLOADER` | — | `RESP_ACK`, then the device restarts |
+| `0x06` | `CMD_GET_ACTIVE_STATE` | — | `RESP_ACTIVE_STATE` |
 | `0x20` | `CMD_PROFILE_CREATE` | profile name (`validateEntityName`) | `RESP_ACK` / `RESP_ERROR` |
 | `0x21` | `CMD_PROFILE_RENAME` | `old:new` (`validateName` : `validateEntityName`) | `RESP_ACK` / `RESP_ERROR` |
 | `0x22` | `CMD_PROFILE_DELETE` | profile name | `RESP_ACK` / `RESP_ERROR` |
@@ -157,7 +158,9 @@ Errors — nothing is written or removed on any of them:
 | `0x80` | `RESP_DEVICE_INFO` | JSON object | may be an M-bit stream |
 | `0x81` | `RESP_IMAGE_LIST` | JSON array | may be an M-bit stream |
 | `0x82` | `RESP_PROFILES_LIST` | JSON array | may be an M-bit stream |
+| `0x83` | `RESP_ACTIVE_STATE` | JSON object | may be an M-bit stream |
 | `0xA0` | `EVT_ACTION_TRIGGERED` | action string | unsolicited, never ACKed |
+| `0xA1` | `EVT_ACTIVE_STATE` | JSON object | unsolicited, absolute state, may be an M-bit stream, never ACKed |
 | `0xFE` | `RESP_ERROR` | 1-byte ErrorCode | |
 | `0xFF` | `RESP_ACK` | header-only | |
 
@@ -165,6 +168,31 @@ Errors — nothing is written or removed on any of them:
 `fw_version` (firmware semver string), `protocol_version` (integer, from the `PROTOCOL_VERSION` build flag), `board` (board name string), and `free_space_kb` (SD card free space in KiB, computed at runtime).
 
 `EVT_ACTION_TRIGGERED` is emitted when a button runs a `CMD:` action; the resolved command string is forwarded (`UsbManager::executeCmd`) with the `CMD:` prefix stripped (a `CMD:obs:scene:Scene 1` action sends `obs:scene:Scene 1`). Unknown namespaces never produce an event — the device drops them at parse time.
+
+#### Active state (`CMD_GET_ACTIVE_STATE`, `RESP_ACTIVE_STATE`, `EVT_ACTIVE_STATE`)
+
+`CMD_GET_ACTIVE_STATE` (`0x06`) takes no payload and answers with `RESP_ACTIVE_STATE` (`0x83`), a JSON object:
+
+```json
+{ "profile": "Default", "page": 0 }
+```
+
+- `profile`: string, the active profile directory name, or `""` when no profile is selected (blank deck with no profiles).
+- `page`: integer `0`–`255`, the displayed page id, or `null` when the deck is blank (no page displayed: empty profile, deleted displayed page with none remaining, no profiles).
+- Both fields are always present. There is no page name: the firmware has and ignores page names; a host renders its own page label from the id.
+- The JSON may exceed the 60-byte payload (a profile name can be 64 bytes) and is then sent as an M-bit stream exactly like `RESP_PROFILES_LIST`.
+
+`EVT_ACTIVE_STATE` (`0xA1`) is an unsolicited device→host event carrying the same JSON object and is never ACKed. It is an **absolute snapshot, not a delta**: receivers apply it idempotently, and it is emitted only when the effective state actually changes. Emission happens from the loop task after the new state is committed and the render is scheduled/issued. It is emitted on:
+
+- successful host `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`,
+- internal `PAGE:` / `PROFILE:` key actions,
+- profile rename when the active profile follows the new name,
+- profile delete when the active profile is reselected or blanks,
+- page delete when the displayed page is replaced by the lowest remaining page or the deck blanks.
+
+No event is emitted for setting the already-shown page or profile, for uploads that leave the selection unchanged, for deleting a non-displayed page, or for boot selection (USB is not up yet when `ConfigManager::begin` runs; the host pulls once on connect).
+
+All state-changing handlers, including a successful `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE` as well as delete and rename, change state before their `RESP_ACK` is sent, so `EVT_ACTIVE_STATE` may arrive before the ACK of the triggering command. Like `EVT_ACTION_TRIGGERED`, it is independent of the pending command and never touches its stream accumulator. Events are fire-and-forget (the TX path drops a stalled frame), so a host pulls with `CMD_GET_ACTIVE_STATE` on connect/reconnect and explicit refresh; there is no periodic polling requirement.
 
 ## 5. Acknowledgement Contract
 
@@ -229,4 +257,5 @@ Unknown-opcode handling is **directional**:
 | `src/usb/CustomHIDDevice.hpp/.cpp` | framing, M-bit EOM, sequence & direction enforcement, TX/RX |
 | `src/usb/protocol/Dispatcher.hpp/.cpp` | opcode → handler routing, ACK/ERROR emission |
 | `src/usb/protocol/handlers/*` | DeviceInfo / Profile / Delete / FileTransfer / Query handlers |
-| `src/core/DeckController.hpp/.cpp` | `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`, internal actions, reselect/re-render |
+| `src/core/DeckController.hpp/.cpp` | `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`, internal actions, reselect/re-render, `EVT_ACTIVE_STATE` emission |
+| `src/core/ActiveState.hpp/.cpp` | active-state snapshot + JSON serializer shared by response and event |
