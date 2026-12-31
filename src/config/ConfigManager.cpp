@@ -181,6 +181,8 @@ namespace config
 
         if (!loadProfile(currentProfile))
         {
+            currentConfig.clear();
+            currentPageId.reset();
             Serial0.println("no config found, using blank config");
             return false;
         }
@@ -241,6 +243,7 @@ namespace config
         {
             currentProfile = "";
             currentPageId.reset();
+            currentConfig.clear();
         }
     }
 

@@ -192,7 +192,7 @@ Errors — nothing is written or removed on any of them:
 
 No event is emitted for setting the already-shown page or profile, for uploads that leave the selection unchanged, for deleting a non-displayed page, or for boot selection (USB is not up yet when `ConfigManager::begin` runs; the host pulls once on connect).
 
-Delete and rename handlers change state before `RESP_ACK` is sent, so `EVT_ACTIVE_STATE` may arrive before the ACK of the triggering command. Like `EVT_ACTION_TRIGGERED`, it is independent of the pending command and never touches its stream accumulator. Events are fire-and-forget (the TX path drops a stalled frame), so a host pulls with `CMD_GET_ACTIVE_STATE` on connect/reconnect and explicit refresh; there is no periodic polling requirement.
+All state-changing handlers, including a successful `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE` as well as delete and rename, change state before their `RESP_ACK` is sent, so `EVT_ACTIVE_STATE` may arrive before the ACK of the triggering command. Like `EVT_ACTION_TRIGGERED`, it is independent of the pending command and never touches its stream accumulator. Events are fire-and-forget (the TX path drops a stalled frame), so a host pulls with `CMD_GET_ACTIVE_STATE` on connect/reconnect and explicit refresh; there is no periodic polling requirement.
 
 ## 5. Acknowledgement Contract
 

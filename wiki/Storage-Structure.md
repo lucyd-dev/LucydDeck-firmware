@@ -34,7 +34,7 @@ Then `ConfigManager::begin` provisions and loads:
 4. Select a profile via `ConfigManager::ensureProfileSelected` (prefers `default`, else the first profile found) and load its first page.
 5. `/icons/` is created independently by `DisplayManager::initializeLVGL`.
 
-**Active profile/page are runtime-only.** Nothing is written to SD to remember the displayed profile or page; every boot reselects `default` (or the first profile) and its lowest page id. While running, the active state changes on `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`, internal `PAGE:` / `PROFILE:` actions, profile rename following the active profile's new name, profile delete reselecting `default`/first or blanking the deck, and deleting the displayed page (lowest remaining page, or blank). Uploading a page, including the displayed one, repaints it without changing the selection. See [USB-Protocol](USB-Protocol) for `CMD_GET_ACTIVE_STATE` / `RESP_ACTIVE_STATE` / `EVT_ACTIVE_STATE`.
+**Active profile/page are runtime-only.** Nothing is written to SD to remember the displayed profile or page; every boot reselects `default` (or the first profile) and its lowest page id. While running, the active state changes on `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`, internal `PAGE:` / `PROFILE:` actions, profile rename following the active profile's new name, profile delete reselecting `default`/first or blanking the deck, and deleting the displayed page (lowest remaining page, or blank). Uploading a page repaints the display only when it targets the displayed page; it does not change the selection. See [USB-Protocol](USB-Protocol) for `CMD_GET_ACTIVE_STATE` / `RESP_ACTIVE_STATE` / `EVT_ACTIVE_STATE`.
 
 ## 3. Profile & Page Enumeration
 

@@ -51,8 +51,8 @@ namespace usb
                     return usb::ErrorCode::ERR_INVALID_PATH;
 
                 usb::ErrorCode error = storage.deleteDirRecursive(hardware::Storage::PROFILES_DIR + name);
-
-                deck.onProfileDeleted(name);
+                if (error == usb::ErrorCode::OK)
+                    deck.onProfileDeleted(name);
                 return error;
             }
 
