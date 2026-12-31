@@ -15,7 +15,7 @@ namespace usb
               profiles(usbManager, storage, configManager, deck),
               deletes(storage, configManager, deck),
               fileTransfer(storage, configManager, deck),
-              queries(usbManager, storage)
+              queries(usbManager, storage, configManager)
         {
         }
 
@@ -43,6 +43,9 @@ namespace usb
                 break;
             case usb::CMD_ENTER_BOOTLOADER:
                 usbManager.enterBootloader();
+                break;
+            case usb::CMD_GET_ACTIVE_STATE:
+                queries.sendActiveState();
                 break;
             case usb::CMD_PROFILE_CREATE:
                 reply(profiles.create(payloadString(data, len)));

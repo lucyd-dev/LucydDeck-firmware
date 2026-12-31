@@ -2,36 +2,42 @@
 // Copyright (c) 2024 LucydDev
 
 #include "DeckController.hpp"
+#include "usb/OpCodes.hpp"
+#include "usb/UsbManager.hpp"
 #include <variant>
 
 namespace core
 {
     using namespace config::actions;
 
-    DeckController::DeckController(config::ConfigManager &config, display::DisplayManager &display)
-        : config(config), display(display)
+    DeckController::DeckController(config::ConfigManager &config, display::DisplayManager &display, usb::UsbManager &usbManager)
+        : config(config), display(display), usbManager(usbManager)
     {
     }
 
     usb::ErrorCode DeckController::setActiveProfile(const String &profileName)
     {
+        const ActiveState before = getActiveState(config);
         if (!config.loadProfile(profileName))
         {
             Serial0.println("[ERR] Failed to load profile");
             return usb::ErrorCode::ERR_PROFILE_LOAD;
         }
         render();
+        emitActiveStateIfChanged(before);
         return usb::ErrorCode::OK;
     }
 
     usb::ErrorCode DeckController::setActivePage(uint8_t pageId)
     {
+        const ActiveState before = getActiveState(config);
         if (!config.loadPage(pageId))
         {
             Serial0.println("[ERR] Failed to load page");
             return usb::ErrorCode::ERR_PAGE_LOAD;
         }
         render();
+        emitActiveStateIfChanged(before);
         return usb::ErrorCode::OK;
     }
 
@@ -74,14 +80,17 @@ namespace core
 
     void DeckController::onProfileRenamed(const String &oldName, const String &newName)
     {
+        const ActiveState before = getActiveState(config);
         bool wasActive = (config.getCurrentProfile() == oldName);
         config.onProfileRenamed(oldName, newName);
         if (wasActive)
             render();
+        emitActiveStateIfChanged(before);
     }
 
     void DeckController::onProfileDeleted(const String &name)
     {
+        const ActiveState before = getActiveState(config);
         bool wasActive = (config.getCurrentProfile() == name);
         config.onProfileDeleted(name);
         if (wasActive)
@@ -89,6 +98,7 @@ namespace core
             config.ensureProfileSelected();
             render();
         }
+        emitActiveStateIfChanged(before);
     }
 
     void DeckController::onPageDeleted(const String &profileName, uint8_t pageId)
@@ -98,12 +108,22 @@ namespace core
         if (!config.isDisplayedPage(profileName, pageId))
             return;
 
+        const ActiveState before = getActiveState(config);
         config.loadFirstRemainingPage();
         render();
+        emitActiveStateIfChanged(before);
     }
 
     void DeckController::render()
     {
         display.renderButtonsFromConfig(config.getCurrentConfig());
+    }
+
+    void DeckController::emitActiveStateIfChanged(const ActiveState &before)
+    {
+        const ActiveState after = getActiveState(config);
+        if (after == before)
+            return;
+        usbManager.sendPacket(usb::EVT_ACTIVE_STATE, activeStateJson(after));
     }
 }

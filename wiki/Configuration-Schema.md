@@ -119,3 +119,7 @@ When a button press produces such an action, the device sends an **`EVT_ACTION_T
 - Button indices are parsed from keys via `atoi`, so non-numeric keys become `0` (be careful: use canonical `"0".."14"` keys).
 - `imageName`, when present and non-empty, must pass `Storage::validateName` (not `.`/`..`, no `/`, `\` or control characters). A failing value is dropped with a warning and the button renders without an image; the page still uploads and loads. The display resolves `imageName` as `S:/icons/<imageName>.png`, so this check is what stops a page config from pointing LVGL at another file (`../../profiles/default/0`).
 - Unparseable action entries are skipped; the rest of the page still loads.
+
+## 6. Active State Is Runtime-Only
+
+The active profile and page are not part of the page config schema and are never persisted to SD. After every boot (including after a firmware flash) `ConfigManager::begin` selects `default` or the first profile and its lowest page id. During a session the selection changes via host `CMD_SET_ACTIVE_PROFILE` / `CMD_SET_ACTIVE_PAGE`, internal `PAGE:` / `PROFILE:` actions, rename of the active profile (follows the new name), delete of the active profile (reselected `default`/first or blank), and delete of the displayed page (lowest remaining page or blank). A page upload repaints the displayed page when it is the target but does not change the selection. The wire contract is `CMD_GET_ACTIVE_STATE` / `RESP_ACTIVE_STATE` / `EVT_ACTIVE_STATE` in [USB-Protocol](USB-Protocol).

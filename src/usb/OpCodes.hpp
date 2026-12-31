@@ -19,6 +19,7 @@ namespace usb
         CMD_GET_PROFILES_LIST = 0x03,   // response: RESP_PROFILES_LIST
         CMD_RESET_SEQUENCE = 0x04,      // no payload → RESP_ACK; clears the host sequence baseline
         CMD_ENTER_BOOTLOADER = 0x05,    // no payload → RESP_ACK, then restart into the ROM loader
+        CMD_GET_ACTIVE_STATE = 0x06,    // no payload → RESP_ACTIVE_STATE
 
         // 0x2X entity operations (host→device)
         CMD_PROFILE_CREATE = 0x20, // data: profile name (validateEntityName)
@@ -41,9 +42,11 @@ namespace usb
         RESP_DEVICE_INFO = 0x80,   // data: JSON object (fw_version, protocol_version, board, free_space_kb)
         RESP_IMAGES_LIST = 0x81,    // data: JSON array (may be M-bit stream)
         RESP_PROFILES_LIST = 0x82, // data: JSON array (may be M-bit stream)
+        RESP_ACTIVE_STATE = 0x83,  // data: JSON object {profile, page|null} (may be M-bit stream)
 
         // 0xAX events (device→host, unsolicited)
         EVT_ACTION_TRIGGERED = 0xA0, // data: action string verbatim
+        EVT_ACTIVE_STATE = 0xA1,     // data: JSON object {profile, page|null} (absolute state, may be M-bit stream)
 
         // 0xFX general responses (device→host)
         RESP_ACK = 0xFF,           // header-only ACK (zero-length payload)

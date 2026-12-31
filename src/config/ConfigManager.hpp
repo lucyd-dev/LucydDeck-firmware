@@ -22,6 +22,7 @@ namespace config
         void loadFirstRemainingPage();
         const actions::ProfileList &getProfiles() const;
         const String &getCurrentProfile() const;
+        std::optional<uint8_t> getCurrentPageId() const;
         bool isDisplayedPage(const String &profileName, uint8_t pageId) const;
         const actions::PageConfig &getCurrentConfig() const;
         void refreshProfile(const String &profileName);

@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include "usb/UsbManager.hpp"
 #include "hardware/Storage.hpp"
+#include "config/ConfigManager.hpp"
 
 namespace usb
 {
@@ -16,12 +17,14 @@ namespace usb
             class QueryHandler
             {
             public:
-                QueryHandler(usb::UsbManager &usbManager, hardware::Storage &storage);
+                QueryHandler(usb::UsbManager &usbManager, hardware::Storage &storage, config::ConfigManager &configManager);
                 void sendImageList();
+                void sendActiveState();
 
             private:
                 usb::UsbManager &usbManager;
                 hardware::Storage &storage;
+                config::ConfigManager &configManager;
             };
         }
     }
