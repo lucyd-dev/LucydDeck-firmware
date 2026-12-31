@@ -104,7 +104,7 @@ void onButtonPress(uint8_t id, lv_event_code_t code)
     ActionSequence seq;
     switch (code)
     {
-    case LV_EVENT_SHORT_CLICKED:
+    case LV_EVENT_CLICKED:
         seq = btnCfg.click;
         break;
     default:
