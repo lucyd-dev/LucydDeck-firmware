@@ -31,6 +31,10 @@ This repository is the **firmware only**. There is no bundled PC host; the host 
 | Vendor report size | 64 bytes on the wire (`0x06` Report ID + 63 data bytes) | `CustomHIDDevice` |
 | Protocol payload per frame | 60 bytes (63-byte frame minus 3-byte header) | `CustomHIDDevice` |
 
+### SD chip select and touch input
+
+`SD_CS` is `4` in [`boards/waveshare_esp32s3_touch_lcd_4_3.json`](../boards/waveshare_esp32s3_touch_lcd_4_3.json). That value is the CH422G expander pin number the board uses for the card's real chip select (`Board::initExpander`), not a GPIO. `Storage::begin` passes it to `SD.begin(SD_CS)`, where the Arduino SD library treats it as raw GPIO4 — the GT911 touch interrupt (`INT`) pin — and reconfigures it as an output driven high, so an interrupt-driven touch path would never fire. Touch therefore **polls** the controller every LVGL tick in [`lvgl_v8_port.cpp`](../src/display/lvgl/lvgl_v8_port.cpp); this polling is intentional. Do not switch back to interrupt-driven touch until the SD chip-select / expander pin and GT911 `INT` are separated. Touch is single-touch: `touchpad_read` reads only the first point (`readPoints(&point, 1, 0)`), which is the existing behaviour.
+
 ## Composite USB Functionality
 
 The native USB port presents a **composite device** with multiple HID interfaces plus a CDC serial interface (used for firmware logs):

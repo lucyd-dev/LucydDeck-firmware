@@ -21,6 +21,14 @@ namespace hardware
         Serial0.println("Initialize SD Card");
         SPI.setHwCs(false);
         SPI.begin(SD_CLK, SD_MISO, SD_MOSI, SD_SS);
+        // SD_CS is 4 (boards/waveshare_esp32s3_touch_lcd_4_3.json), the CH422G expander
+        // pin number used by Board::initExpander() for the card's real CS, not a GPIO.
+        // SD.begin() passes it to the Arduino SD library as raw GPIO4, which is the GT911
+        // INT pin, and reconfigures it as an output driven high. Touch stays on polling
+        // (lvgl_v8_port.cpp reads points every LVGL tick) and does not depend on INT.
+        // Interrupt-driven touch must not be re-enabled until SD_CS / the expander pin and
+        // GT911 INT are separated. Touch input is single-touch: touchpad_read reads only
+        // the first point (readPoints(&point, 1, 0)).
         SD.begin(SD_CS);
 
         uint8_t cardType = SD.cardType();

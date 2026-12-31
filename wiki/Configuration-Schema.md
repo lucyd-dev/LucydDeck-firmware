@@ -29,7 +29,7 @@ Only keys actually read by `parsePageJson` are part of the contract. All are opt
 | `buttons.<id>.imageName` | string | icon **base name, no extension**; must pass `Storage::validateName`, and the firmware appends `.png` and looks the file up in `/icons/`. An invalid value is dropped and the button renders without an image; a valid name whose file is missing renders the key the same way, with a warning on the serial log |
 | `buttons.<id>.backgroundColor` | string | optional background color shown on the button |
 | `buttons.<id>.label` | string | optional text label shown on the button |
-| `buttons.<id>.click` | array | sequence of plain action strings for a short click |
+| `buttons.<id>.click` | array | sequence of plain action strings run on a click (`LV_EVENT_CLICKED`, i.e. every successful press and release, including after a long hold — not only a short tap) |
 
 ### Example page config
 
