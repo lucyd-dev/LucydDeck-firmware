@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/lucyd-dev/LucydDeck-firmware/compare/v0.6.0...v0.6.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **touch:** restore polling touch input and pressed feedback ([#30](https://github.com/lucyd-dev/LucydDeck-firmware/issues/30)) ([85d970c](https://github.com/lucyd-dev/LucydDeck-firmware/commit/85d970cad98df2162f38ebbd090773188ecd2ed1))
+
 ## [0.6.0](https://github.com/lucyd-dev/LucydDeck-firmware/compare/v0.5.0...v0.6.0) (2026-12-31)
 
 
