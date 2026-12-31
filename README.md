@@ -36,6 +36,8 @@ pio device list
 
 > [!NOTE]
 > PlatformIO usually auto-detects the port, so specifying it manually with `--upload-port` is optional. After the initial flash, you can switch to the Native USB port for normal development and host-app testing.
+>
+> PlatformIO upload relies on esptool's reset and the board's 1200 bps touch / wait-for-new-port hook is disabled because it races re-enumeration with the CH343/native USB pair. Over the CH343 port esptool enters the ROM bootloader itself; over the Native USB port put the deck into its ROM bootloader first (the host app's firmware update does this with `CMD_ENTER_BOOTLOADER`, or hold BOOT while resetting) and pass the explicit `--upload-port`.
 
 ### 3. Build & Upload
 
@@ -88,7 +90,7 @@ LucydDeck acts as a passive device driven by a companion desktop client. Host in
 **[ Enumerate & Open ] ──► [ Handshake ] ──► [ Sync Cache ] ──► [ Provision / Push ] ──► [ Event Loop ]**
 
 1. **Enumerate & Open**
-   Scan for `VID 0x303A` / `PID 0x822E` on the front native USB port and open the vendor interface (`Usage Page 0xFF00`, Report ID `0x06`).
+   Scan for `VID 0x303A` / `PID 0x1001` on the front native USB port and open the vendor interface (`Usage Page 0xFF00`, Report ID `0x06`).
 2. **Protocol Handshake**
    Send `CMD_RESET_SEQUENCE` with any sequence and verify `RESP_ACK`, so a stale host baseline is cleared. Firmware that predates the command answers `ERR_UNKNOWN_COMMAND`; `ERR_SEQUENCE` means it is already out of step and needs a replug. Then send `CMD_PING` and verify `RESP_ACK`. Send `CMD_GET_DEVICE_INFO` and parse the `RESP_DEVICE_INFO` JSON payload for the firmware version (`fw_version`), protocol version, board, and free space.
 3. **Cache Reconciliation**

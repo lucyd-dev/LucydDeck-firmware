@@ -55,10 +55,13 @@ The deck advertises the product string `LucydDeck` (`iProduct`, string index 2),
 | Linux | `LucydDeck` | hidapi reads udev's `product` attribute of the USB device, which is `iProduct` |
 | Windows | `TinyUSB HID` | hidapi calls `HidD_GetProductString`, which for a composite interface is the interface's `iInterface` |
 
-Arduino-ESP32 3.1.1 hardcodes every HID interface's `iInterface` to `TinyUSB HID` and exposes no setter
+Arduino-ESP32 hardcodes every HID interface's `iInterface` to `TinyUSB HID` and exposes no setter
 (the request to add one, [arduino-esp32#11394](https://github.com/espressif/arduino-esp32/issues/11394), is
-still open), so Windows cannot be renamed from this firmware without patching the core. A host app that
-wants one name on both platforms labels the device by VID/PID rather than by the product string. The full
+still open). This is unchanged on the 3.3.13 core used since #26: `libraries/USB/src/USBHID.cpp` still
+calls `tinyusb_add_string_descriptor("TinyUSB HID")` and `USBHID.h` still has no setter, so Windows cannot
+be renamed from this firmware without patching the core. `iProduct` remains set at compile time by
+`USB_PRODUCT`, and hardware on 3.3.13 still reports `iProduct = LucydDeck` on Linux. A host app that wants
+one name on both platforms labels the device by VID/PID rather than by the product string. The full
 evidence is in [USB product and interface strings](../docs/research/usb-product-strings.md).
 
 ## Firmware Build Constants (returned over the wire)
