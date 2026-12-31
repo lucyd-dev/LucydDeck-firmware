@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/lucyd-dev/LucydDeck-firmware/compare/v0.5.0...v0.6.0) (2026-12-31)
+
+
+### Features
+
+* **usb:** report active profile and page ([#29](https://github.com/lucyd-dev/LucydDeck-firmware/issues/29)) ([bc52557](https://github.com/lucyd-dev/LucydDeck-firmware/commit/bc525570063f1722ec0f6bcb2f81dded2395f6d5))
+
+
+### Bug Fixes
+
+* **board:** upgrade to Arduino-ESP32 3.3.13 and Display_Panel 2.0 ([#27](https://github.com/lucyd-dev/LucydDeck-firmware/issues/27)) ([d6828d7](https://github.com/lucyd-dev/LucydDeck-firmware/commit/d6828d70fa4a10d5bf39176a533508aeff245b01))
+
 ## [0.5.0](https://github.com/lucyd-dev/LucydDeck-firmware/compare/v0.4.0...v0.5.0) (2026-10-26)
 
 
