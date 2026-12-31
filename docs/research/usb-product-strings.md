@@ -1,4 +1,18 @@
-# USB product and interface strings on Arduino-ESP32 3.1.1
+# USB product and interface strings on Arduino-ESP32 3.1.1 and 3.3.13
+
+> **Update for #26 (Arduino-ESP32 3.3.13).** The findings below still hold on the 3.3.13
+> core now used by the firmware. In `~/.platformio/packages/framework-arduinoespressif32`
+> (its `package.json` says `3.3.13`), `cores/esp32/USB.cpp:37-38` still defaults `USB_PRODUCT`
+> to `ARDUINO_BOARD` and captures it in `ESPUSB` at `:133`; `libraries/USB/src/USBHID.cpp:200`
+> still adds `"TinyUSB HID"` as the HID interface string, `cores/esp32/USBCDC.cpp:35` still adds
+> `"TinyUSB CDC"`, and `cores/esp32/esp32-hal-tinyusb.c:769` still adds `"TinyUSB Device"`. No
+> `iInterface` setter was added to `USBHID.h`. The line numbers of the descriptor helpers moved
+> in 3.3.13 (`MAX_STRING_DESCRIPTORS` and the string table live around
+> `esp32-hal-tinyusb.c:299-300`), and the USB library gained host transports (`USBHostMSC`,
+> `USBMSCFS`) which are unrelated to the device descriptor. Hardware on 3.3.13 confirms
+> `iProduct = "LucydDeck"` on Linux (`lsusb -v -d 303a:1001`) and `iInterface = "TinyUSB HID"`;
+> Windows was not re-measured here, so the `HidD_GetProductString` conclusion is still inferred
+> from the same `iInterface` value.
 
 The deck's product string (`iProduct`, string index 2 of the device descriptor) is not
 `"LucydDeck"` today; it is the PlatformIO board name `"LucydDeck (Waveshare ESP32S3 Touch LCD
@@ -15,9 +29,10 @@ is the **interface** string `iInterface`. Arduino hardcodes that string to `"Tin
 therefore not settable on 3.1.1 without patching the core. For Windows, the only shippable fix is an
 app-side label keyed on VID/PID.
 
-Unless a row says otherwise, core citations are the pinned tree in
-`~/.platformio/packages/framework-arduinoespressif32` (its `package.json` says `3.1.1`), which
-matches <https://github.com/espressif/arduino-esp32/tree/3.1.1>.
+Unless a row says otherwise, the detailed line citations below are from the original 3.1.1
+tree in `~/.platformio/packages/framework-arduinoespressif32` (its `package.json` said `3.1.1`),
+which matches <https://github.com/espressif/arduino-esp32/tree/3.1.1>; the 3.3.13 update above
+notes the current line references and what changed.
 
 ## Which descriptor field ends up where
 
