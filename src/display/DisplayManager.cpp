@@ -45,7 +45,7 @@ namespace display
 
     void DisplayManager::setStyles()
     {
-        static lv_style_prop_t tr_prop[] = {LV_STYLE_IMG_RECOLOR_OPA, LV_STYLE_PROP_INV};
+        static lv_style_prop_t tr_prop[] = {LV_STYLE_OPA, LV_STYLE_IMG_RECOLOR_OPA, LV_STYLE_PROP_INV};
         static lv_style_transition_dsc_t tr;
 
         // Style for all buttons
@@ -59,8 +59,10 @@ namespace display
         lv_style_set_border_color(&style_empty, lv_color_hex(0x444444));
         lv_style_set_border_width(&style_empty, 3);
 
-        // Style for pressed state of image buttons
+        // Style for the pressed state of every button: dim the whole button (background, image and
+        // label) so colour-only and empty keys give feedback too, and keep the icon recolor.
         lv_style_init(&style_pr);
+        lv_style_set_opa(&style_pr, LV_OPA_50);
         lv_style_set_img_recolor_opa(&style_pr, LV_OPA_40);
         lv_style_set_img_recolor(&style_pr, lv_color_black());
         lv_style_transition_dsc_init(&tr, tr_prop, lv_anim_path_ease_out, 150, 0, NULL);
